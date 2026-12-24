@@ -3,6 +3,7 @@ import { PublicHome } from "@/components/public-home";
 import { PRIVATE_ROBOTS, PUBLIC_HOME_METADATA, publicRobots } from "@/lib/seo";
 import { DashboardApp } from "@/components/dashboard-app";
 import { isPageAuthenticated } from "@/lib/auth";
+import { getPlayerArticles } from "@/lib/player-content";
 
 export const dynamic = "force-dynamic";
 
@@ -11,5 +12,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { ...PUBLIC_HOME_METADATA, robots: publicRobots() };
 }
 export default async function HomePage() {
-  return await isPageAuthenticated() ? <DashboardApp /> : <PublicHome />;
+  if (await isPageAuthenticated()) return <DashboardApp />;
+  return <PublicHome latestPlayers={(await getPlayerArticles()).slice(0, 3)} />;
 }

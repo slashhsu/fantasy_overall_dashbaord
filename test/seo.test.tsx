@@ -26,8 +26,12 @@ describe("public discovery without exposing private workspaces", () => {
     vi.stubEnv("VERCEL_ENV", "preview"); vi.mocked(isPageAuthenticated).mockResolvedValue(false);
     expect((await generateMetadata()).robots).toEqual(PRIVATE_ROBOTS);
   });
-  it("publishes only the public canonical URL in the sitemap and permits crawling to discover noindex", () => {
-    expect(sitemap()).toEqual([{ url: "https://www.fantasybasketball.fun/" }]);
+  it("publishes only public URLs in the sitemap and permits crawling to discover noindex", async () => {
+    // Homepage and player index; draft player articles stay out until published.
+    expect(await sitemap()).toEqual([
+      { url: "https://www.fantasybasketball.fun/" },
+      { url: "https://www.fantasybasketball.fun/players" },
+    ]);
     expect(robots()).toEqual({ rules: { userAgent: "*", allow: "/", disallow: "/api/" }, sitemap: `${SITE_URL}/sitemap.xml` });
   });
 });
